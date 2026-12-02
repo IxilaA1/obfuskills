@@ -1,0 +1,16 @@
+[package]
+name = "obfuskills"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+walkdir = "2"
+serde = { version = "1", features = ["derive"] }
+regex = "1"
+miniz_oxide = "0.9"
+rusqlite = { version = "0.43", features = ["bundled"] }
+
+[profile.release]
+opt-level = 3
+lto = true
