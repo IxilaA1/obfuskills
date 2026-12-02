@@ -13,7 +13,10 @@ Ultra-fast Rust tool for **obfuscating** and **deobfuscating** codebases — `/p
 ```
 obfuskills protect <path> [--out DIR] [--no-payload]
 obfuskills opensource <path> [--out DIR]
-obfuskills game <path> [--out DIR]
+obfuskills decompile <path> [--out DIR]   # universal: .exe/.py/.css/anything -> code + assets + sounds
+nobfuskills rebuild <path> [--out DIR]    # regenerate runnable artifacts from an extracted folder
+nobfuskills inspect <path>                # file type, metadata, strings count
+nobfuskills game <path> [--out DIR]
 obfuskills stats [--db methods.db]
 obfuskills gen [--db methods.db] [--count N]   # default 2,000,000
 ```

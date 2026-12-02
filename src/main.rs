@@ -1,4 +1,6 @@
 mod base64;
+mod decompile;
+mod rebuild;
 mod deobfuscate;
 mod game;
 mod methods;
@@ -36,6 +38,22 @@ enum Commands {
         path: PathBuf,
         #[arg(long)]
         out: Option<PathBuf>,
+    },
+    /// Decompile/extract everything from any file or folder (.exe, .py, .css, assets, sounds)
+    Decompile {
+        path: PathBuf,
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
+    /// Rebuild a project/folder into runnable artifacts
+    Rebuild {
+        path: PathBuf,
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
+    /// Inspect a file (type, metadata, strings count)
+    Inspect {
+        path: PathBuf,
     },
     /// Show method DB stats
     Stats {
@@ -89,6 +107,39 @@ fn main() {
             match game::extract_assets(&path, &out) {
                 Ok(r) => println!("{}", r),
                 Err(e) => eprintln!("error: {}", e),
+            }
+        }
+        Commands::Decompile { path, out } => {
+            let out = out.unwrap_or_else(|| {
+                let mut p = path.clone();
+                let name = p.file_name().unwrap_or_default().to_string_lossy();
+                p.set_file_name(format!("{}_decompiled", name));
+                p
+            });
+            match decompile::process_path(&path, &out) {
+                Ok(r) => {
+                    println!("Decompiled: {} files, {} extracted", r.files, r.extracted);
+                    for e in &r.errors { println!("  err: {}", e); }
+                }
+                Err(e) => eprintln!("error: {}", e),
+            }
+        }
+        Commands::Rebuild { path, out } => {
+            let out = out.unwrap_or_else(|| PathBuf::from("rebuilt"));
+            match rebuild::process_path(&path, &out) {
+                Ok(r) => println!("{}", r),
+                Err(e) => eprintln!("error: {}", e),
+            }
+        }
+        Commands::Inspect { path } => {
+            if let Ok(data) = std::fs::read(&path) {
+                println!("File: {}", path.display());
+                println!("Size: {} bytes", data.len());
+                println!("Detected: {}", decompile::detect_kind_pub(&data, path.extension().and_then(|e|e.to_str()).unwrap_or("")));
+                let strs = decompile::extract_strings_pub(&data);
+                println!("Strings: {}", strs.len());
+            } else {
+                eprintln!("cannot read file");
             }
         }
         Commands::Stats { db } => {
